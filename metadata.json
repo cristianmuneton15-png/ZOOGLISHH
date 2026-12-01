@@ -1,0 +1,6 @@
+{
+  "name": "Zooglish — Interactive English Learning Studio",
+  "description": "Bilingual Spanish-English learning platform with Speaking, Reading, Listening, Writing exercises across difficulty levels, Fill in the Blanks, interactive games, and progress tracking.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

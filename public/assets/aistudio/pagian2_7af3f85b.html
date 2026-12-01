@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6a1b9a">
+<title>Zooglish | La jungla del inglés</title>
+<style>
+:root{--purple:#7026a5;--deep:#4c1678;--pink:#ff78a8;--yellow:#ffd45e;--green:#55bd83;--ink:#302642;--paper:#fffdf8}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:"Trebuchet MS",Arial,sans-serif;background:linear-gradient(135deg,#ffe8a8,#ffd0df 52%,#bde5ff);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}button:focus-visible{outline:4px solid #222;outline-offset:3px}
+header{padding:22px 16px 14px;text-align:center}.brand{font-size:clamp(42px,8vw,66px);font-weight:1000;color:var(--purple);text-shadow:3px 4px white;letter-spacing:1px}.tagline{font-size:18px;margin:3px 0 14px}.hero{max-width:850px;margin:auto;background:#fffdf2;border:4px dashed #ffad35;border-radius:24px;padding:15px 20px;display:flex;align-items:center;justify-content:center;gap:15px;box-shadow:0 7px 0 #e9b45c}.mascot{font-size:72px;animation:bob 2s infinite}@keyframes bob{50%{transform:translateY(-8px)}}.hero p{font-size:18px;margin:5px;line-height:1.4}.hero strong{color:var(--purple)}
+.wrap{max-width:1100px;margin:auto;padding:15px 18px 35px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 20px}.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#fff;border-radius:99px;padding:10px 15px;font-weight:800;box-shadow:0 3px 10px #62408020}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button,.primary{background:var(--purple);color:white;padding:11px 17px;border-radius:99px;font-weight:800;box-shadow:0 4px 0 var(--deep)}.nav button.active,.nav button:hover,.primary:hover{background:#8c42bd}.section{display:none}.section.active{display:block}.section-title{text-align:center;margin:10px 0 18px}.section-title h2{font-size:30px;color:var(--deep);margin:0 0 5px}.section-title p{margin:0}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:17px}.card{background:white;border-radius:22px;padding:20px;text-align:center;box-shadow:0 7px 17px #4a286022;border:2px solid #ffffffaa}.card .emoji{font-size:48px}.card h3{margin:7px 0;color:#2165a6;font-size:22px}.card p{min-height:38px;line-height:1.35;color:#5a5363}.card button{background:#ffbd45;color:#4a2b00;padding:10px 18px;border-radius:99px;font-weight:900}.card button:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.panel{background:white;border-radius:24px;padding:24px;margin-top:22px;text-align:center;box-shadow:0 7px 18px #4a286022}.panel h2{color:var(--deep);margin-top:0}.question{font-size:clamp(20px,4vw,27px);font-weight:900;margin:15px 0}.answers{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.answer{background:#e8f7ed;border:3px solid #81c995;color:#245b35;padding:13px 22px;border-radius:15px;font-size:19px;font-weight:800;min-width:100px}.answer:hover{background:#c9efd5}.feedback{font-weight:900;min-height:28px;margin:14px 0}.muted{color:#6b6372}.lesson-box{max-width:650px;margin:auto;background:#fff;border-radius:22px;padding:22px;text-align:center}.lesson-word{font-size:clamp(35px,7vw,55px);font-weight:1000;color:var(--purple);margin:12px}.lesson-translation{font-size:22px}.lesson-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}.secondary{background:#e9ddf5;color:#55247b;padding:11px 17px;border-radius:99px;font-weight:800}.progress{height:12px;background:#eee;border-radius:20px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;background:linear-gradient(90deg,#55bd83,#9bdd74);width:0;transition:width .3s}footer{text-align:center;padding:20px;color:#574866}.small{font-size:13px}.level-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0}.level{padding:10px 16px;border-radius:99px;background:#eee1fa;color:#54247a;font-weight:800}.level.selected{background:var(--purple);color:white}
+
+/* ESTILOS PARA LOS JUEGOS VIRTUALES */
+.game-selector{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.game-tab{background:#fff;border:2px solid var(--purple);padding:12px 20px;border-radius:15px;font-weight:bold;color:var(--purple);cursor:pointer;transition:all 0.2s}
+.game-tab.active,.game-tab:hover{background:var(--purple);color:#fff}
+.game-container{background:#fff;border-radius:24px;padding:25px;box-shadow:0 7px 18px #4a286022;text-align:center;min-height:400px;display:none}
+.game-container.active{display:block}
+
+/* Memory Game */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:500px;margin:20px auto}
+.memory-card{height:90px;background:var(--purple);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;font-weight:bold;user-select:none;transition:transform 0.3s}
+.memory-card.flipped{background:#fff;border:3px solid var(--purple);color:var(--ink)}
+.memory-card.matched{background:var(--green);color:#fff;cursor:default;border:none}
+
+/* Word Catcher Game */
+#catcher-canvas{background:linear-gradient(to bottom, #87CEEB, #e0f6ff);border-radius:15px;border:3px solid var(--purple);max-width:100%}
+
+/* Spelling Safari */
+.letters-pool,.target-slots{display:flex;justify-content:center;gap:10px;margin:20px 0;flex-wrap:wrap}
+.letter-box{width:45px;height:45px;background:var(--yellow);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;box-shadow:0 4px 0 #dca200;cursor:pointer}
+.slot-box{width:45px;height:45px;border:2px dashed var(--purple);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold}
+
+@media(max-width:600px){.hero{flex-direction:column;gap:2px}.mascot{font-size:58px}.wrap{padding:10px 12px 25px}.topbar{justify-content:center}.nav{justify-content:center}.nav button{padding:10px 12px}.panel{padding:18px}.memory-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🌴 Zooglish 🐒</div>
+  <p class="tagline">¡La jungla del inglés: aprende jugando!</p>
+  <div class="hero"><div class="mascot" aria-hidden="true">🐵</div><p><strong>¡Ahoy, pirates!</strong><br>I'm <strong>Captain Lotto</strong>. Welcome to my jungle!<br>¡Vamos a aprender inglés juntos!</p></div>
+</header>
+<main class="wrap">
+  <div class="topbar">
+    <div class="stats"><span class="pill">⭐ Puntos: <span id="score">0</span></span><span class="pill">🏅 Nivel: <span id="rank">Explorador</span></span><span class="pill">🔥 Racha: <span id="streak">0</span></span></div>
+    <nav class="nav" aria-label="Menú principal">
+      <button class="active" data-page="home">Inicio</button>
+      <button data-page="lessons">Lecciones</button>
+      <button data-page="game">Lotto's Quiz</button>
+      <button data-page="arcadegames">🎮 Juegos Virtuales</button>
+      <button data-page="progress">Mi progreso</button>
+    </nav>
+  </div>
+
+  <section id="home" class="section active">
+    <div class="section-title"><h2>¡Elige tu aventura!</h2><p>Selecciona una misión y empieza a aprender.</p></div>
+    <div class="cards">
+      <article class="card"><div class="emoji">🔤</div><h3>Alphabet</h3><p>Conoce las letras del alfabeto y practica sus sonidos.</p><button onclick="openLesson('alphabet')">Start learning</button></article>
+      <article class="card"><div class="emoji">🎨</div><h3>Colors</h3><p>Red, blue, yellow, green… ¡aprende los colores!</p><button onclick="openLesson('colors')">Start learning</button></article>
+      <article class="card"><div class="emoji">🔢</div><h3>Numbers</h3><p>Cuenta del uno al diez en inglés.</p><button onclick="openLesson('numbers')">Start learning</button></article>
+      <article class="card"><div class="emoji">🐾</div><h3>Animals</h3><p>Descubre cómo se llaman tus animales favoritos.</p><button onclick="openLesson('animals')">Start learning</button></article>
+      <article class="card"><div class="emoji">🍎</div><h3>Food</h3><p>Aprende palabras deliciosas en inglés.</p><button onclick="openLesson('food')">Start learning</button></article>
+      <article class="card"><div class="emoji">👋</div><h3>Greetings</h3><p>Saluda, despídete y preséntate en inglés.</p><button onclick="openLesson('greetings')">Start learning</button></article>
+    </div>
+  </section>
+
+  <section id="lessons" class="section">
+    <div class="section-title"><h2>📚 Jungle lessons</h2><p>Escucha cada palabra y descubre su significado.</p></div>
+    <div class="level-row"><button class="level selected" data-level="beginner">Beginner</button><button class="level" data-level="intermediate">Intermediate</button><button class="level" data-level="advanced">Advanced</button></div>
+    <div class="lesson-box"><div id="lesson-category" class="muted">Selecciona una categoría en Inicio</div><div id="lesson-emoji" class="emoji" style="font-size:48px">🌴</div><div id="lesson-word" class="lesson-word">Ready?</div><div id="lesson-translation" class="lesson-translation">¡Tu aventura comienza aquí!</div><div class="lesson-controls"><button class="primary" onclick="speakCurrent()">🔊 Listen</button><button class="secondary" onclick="nextWord()">Next ➜</button></div><div class="small muted" id="lesson-count"></div></div>
+  </section>
+
+  <section id="game" class="section">
+    <div class="section-title"><h2>🎯 Lotto's Challenge</h2><p>Responde correctamente para ganar estrellas.</p></div>
+    <div class="panel"><div class="pill" id="game-category">Misión de vocabulario</div><p class="question" id="question">¿Cómo se dice “Perro” en inglés?</p><div class="answers" id="options"></div><div class="feedback" id="feedback" aria-live="polite"></div><button class="primary" onclick="newQuestion()">Nueva pregunta</button></div>
+  </section>
+
+  <!-- SECCIÓN DE JUEGOS VIRTUALES NUEVA -->
+  <section id="arcadegames" class="section">
+    <div class="section-title"><h2>🎮 Arcade Jungle Games</h2><p>¡Elige un juego virtual interactivo para practicar jugando!</p></div>
+    
+    <div class="game-selector">
+      <button class="game-tab active" onclick="switchArcadeGame('memory')">🧠 Jungle Memory</button>
+      <button class="game-tab" onclick="switchArcadeGame('catcher')">🍎 Word Catcher</button>
+      <button class="game-tab" onclick="switchArcadeGame('spelling')">🔤 Spelling Safari</button>
+    </div>
+
+    <!-- 1. JUEGO DE MEMORIA -->
+    <div id="game-memory" class="game-container active">
+      <h3>🧠 Jungle Memory</h3>
+      <p>Encuentra las parejas conectando el emoji con su palabra en inglés.</p>
+      <div class="memory-grid" id="memory-board"></div>
+      <button class="primary" onclick="initMemoryGame()">Reiniciar juego</button>
+    </div>
+
+    <!-- 2. JUEGO ATRAPA PALABRAS (CANVAS) -->
+    <div id="game-catcher" class="game-container">
+      <h3>🍎 Word Catcher</h3>
+      <p>Usa las teclas ⬅️ ➡️ o mueve el ratón para atrapar el item correcto: <strong id="catcher-target" style="color:var(--purple); font-size: 20px;">-</strong></p>
+      <canvas id="catcher-canvas" width="450" height="300"></canvas>
+      <br>
+      <button class="primary" onclick="startCatcherGame()" style="margin-top:10px;">Comenzar / Reiniciar</button>
+    </div>
+
+    <!-- 3. JUEGO DE DELETREO -->
+    <div id="game-spelling" class="game-container">
+      <h3>🔤 Spelling Safari</h3>
+      <p>¡Ordena las letras para formar la palabra que ves en el emoji!</p>
+      <div id="spelling-emoji" style="font-size: 60px;">🦁</div>
+      <div class="target-slots" id="spelling-slots"></div>
+      <div class="letters-pool" id="spelling-pool"></div>
+      <div class="feedback" id="spelling-feedback"></div>
+      <button class="primary" onclick="initSpellingGame()">Siguiente palabra</button>
+    </div>
+  </section>
+
+  <section id="progress" class="section">
+    <div class="section-title"><h2>🏆 Mi progreso</h2><p>¡Cada palabra nueva es un tesoro!</p></div>
+    <div class="cards">
+      <div class="card"><div class="emoji">⭐</div><h3><span id="progress-score">0</span> puntos</h3><p>Puntos ganados en tus aventuras.</p></div>
+      <div class="card"><div class="emoji">✅</div><h3><span id="correct-count">0</span> respuestas</h3><p>Respuestas correctas.</p></div>
+      <div class="card"><div class="emoji">🔥</div><h3><span id="best-streak">0</span> seguidas</h3><p>Tu mejor racha de respuestas.</p></div>
+    </div>
+    <div class="panel"><h2>Tu camino de aprendizaje</h2><p id="progress-message">¡Empieza una misión para llenar tu barra!</p><div class="progress"><span id="progress-bar"></span></div><p class="muted small">Completa 10 respuestas correctas para convertirte en Jungle Master.</p><button class="secondary" onclick="resetProgress()">Reiniciar progreso</button></div>
+  </section>
+</main>
+<footer>Zooglish 🐒 — Aprende inglés con diversión · <span id="year"></span></footer>
+
+<script>
+const lessons={
+ alphabet:{title:'Alphabet',items:[['A','A de Apple','🍎'],['B','B de Ball','⚽'],['C','C de Cat','🐱'],['D','D de Dog','🐶'],['E','E de Elephant','🐘'],['F','F de Fish','🐟'],['G','G de Giraffe','🦒'],['H','H de House','🏠'],['I','I de Ice cream','🍦'],['J','J de Juice','🧃']]},
+ colors:{title:'Colors',items:[['Red','Rojo','🔴'],['Blue','Azul','🔵'],['Yellow','Amarillo','🟡'],['Green','Verde','🟢'],['Orange','Naranja','🟠'],['Purple','Morado','🟣'],['Pink','Rosado','🩷'],['Black','Negro','⚫'],['White','Blanco','⚪']]},
+ numbers:{title:'Numbers',items:[['One','Uno','1️⃣'],['Two','Dos','2️⃣'],['Three','Tres','3️⃣'],['Four','Cuatro','4️⃣'],['Five','Cinco','5️⃣'],['Six','Seis','6️⃣'],['Seven','Siete','7️⃣'],['Eight','Ocho','8️⃣'],['Nine','Nueve','9️⃣'],['Ten','Diez','🔟']]},
+ animals:{title:'Animals',items:[['Dog','Perro','🐶'],['Cat','Gato','🐱'],['Bird','Pájaro','🐦'],['Fish','Pez','🐟'],['Lion','León','🦁'],['Monkey','Mono','🐵'],['Elephant','Elefante','🐘'],['Turtle','Tortuga','🐢'],['Rabbit','Conejo','🐰']]},
+ food:{title:'Food',items:[['Apple','Manzana','🍎'],['Banana','Banano','🍌'],['Bread','Pan','🍞'],['Milk','Leche','🥛'],['Cheese','Queso','🧀'],['Egg','Huevo','🥚'],['Rice','Arroz','🍚']]},
+ greetings:{title:'Greetings',items:[['Hello','Hola','👋'],['Good morning','Buenos días','🌞'],['Good afternoon','Buenas tardes','☀️'],['Good night','Buenas noches','🌙'],['Goodbye','Adiós','👋'],['Thank you','Gracias','💛'],['Please','Por favor','🙏']]}
+};
+let score=0,correct=0,streak=0,best=0,currentLesson='alphabet',wordIndex=0,answered=false,level='beginner';
+const allWords=Object.values(lessons).flatMap(cat=>cat.items.map(x=>({en:x[0],es:x[1],emoji:x[2],category:cat.title})));
+
+function showPage(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===id));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  if(id==='progress')updateProgress();
+  if(id==='arcadegames')initMemoryGame();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.querySelectorAll('.level').forEach(b=>b.addEventListener('click',()=>{level=b.dataset.level;document.querySelectorAll('.level').forEach(x=>x.classList.toggle('selected',x===b));}));
+
+function openLesson(key){currentLesson=key;wordIndex=0;showPage('lessons');renderWord();}
+function renderWord(){const cat=lessons[currentLesson],item=cat.items[wordIndex];document.getElementById('lesson-category').textContent=cat.title;document.getElementById('lesson-emoji').textContent=item[2];document.getElementById('lesson-word').textContent=item[0];document.getElementById('lesson-translation').textContent=item[1];document.getElementById('lesson-count').textContent=`Palabra ${wordIndex+1} de ${cat.items.length}`;}
+function nextWord(){const items=lessons[currentLesson].items;wordIndex=(wordIndex+1)%items.length;renderWord();}
+function speak(text){if(!('speechSynthesis'in window)){alert(text);return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u);}
+function speakCurrent(){speak(lessons[currentLesson].items[wordIndex][0]);}
+
+function newQuestion(){
+ answered=false;document.getElementById('feedback').textContent='';const target=allWords[Math.floor(Math.random()*allWords.length)];document.getElementById('question').textContent=`¿Cómo se dice “${target.es.replace(/^[A-Z] de /,'')}” en inglés?`;document.getElementById('game-category').textContent=target.category;
+ const wrong=[];while(wrong.length<2){const candidate=allWords[Math.floor(Math.random()*allWords.length)];if(candidate.en!==target.en&&!wrong.some(x=>x.en===candidate.en))wrong.push(candidate);}
+ const choices=[target,...wrong].sort(()=>Math.random()-.5),box=document.getElementById('options');box.innerHTML='';
+ choices.forEach(item=>{const btn=document.createElement('button');btn.className='answer';btn.textContent=item.en;btn.onclick=()=>checkAnswer(item.en,target.en,btn);box.appendChild(btn);});
+}
+function checkAnswer(choice,answer,btn){if(answered)return;answered=true;if(choice===answer){score+=10;correct++;streak++;best=Math.max(best,streak);document.getElementById('feedback').textContent='🎉 ¡Excellent! ¡Respuesta correcta! +10 puntos';speak('Excellent! Great job!');btn.style.background='#b8edc8';}else{streak=0;document.getElementById('feedback').textContent=`🐵 ¡Buen intento! La respuesta correcta era ${answer}.`;speak('Good try. The correct answer is '+answer);}document.querySelectorAll('.answer').forEach(b=>b.disabled=true);updateStats();}
+function updateStats(){document.getElementById('score').textContent=score;document.getElementById('streak').textContent=streak;document.getElementById('rank').textContent=score>=100?'Jungle Master':score>=40?'Explorador experto':'Explorador';updateProgress();}
+function updateProgress(){document.getElementById('progress-score').textContent=score;document.getElementById('correct-count').textContent=correct;document.getElementById('best-streak').textContent=best;document.getElementById('progress-bar').style.width=Math.min(correct*10,100)+'%';document.getElementById('progress-message').textContent=correct>=10?'🏆 ¡Felicidades! ¡Eres un Jungle Master!':`Llevas ${correct} de 10 respuestas correctas. ¡Sigue así!`;}
+function resetProgress(){if(confirm('¿Seguro que quieres reiniciar tus puntos y progreso?')){score=0;correct=0;streak=0;best=0;updateStats();}}
+
+/* ===================================================
+   LÓGICA DE LOS JUEGOS VIRTUALES (ARCADE)
+   =================================================== */
+function switchArcadeGame(gameType){
+  document.querySelectorAll('.game-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.game-container').forEach(c=>c.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`game-${gameType}`).classList.add('active');
+
+  if(gameType==='memory') initMemoryGame();
+  if(gameType==='spelling') initSpellingGame();
+}
+
+/* 1. MEMORY GAME */
+let memoryFlipped = [];
+function initMemoryGame(){
+  const board = document.getElementById('memory-board');
+  board.innerHTML = '';
+  memoryFlipped = [];
+  
+  // Seleccionar 4 palabras al azar
+  const pool = [...allWords].sort(()=>Math.random()-.5).slice(0, 4);
+  let cards = [];
+  pool.forEach(item => {
+    cards.push({ id: item.en, val: item.en, type: 'text' });
+    cards.push({ id: item.en, val: item.emoji, type: 'emoji' });
+  });
+  cards.sort(()=>Math.random()-.5);
+
+  cards.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'memory-card';
+    el.dataset.id = c.id;
+    el.dataset.val = c.val;
+    el.onclick = () => handleMemoryFlip(el);
+    board.appendChild(el);
+  });
+}
+
+function handleMemoryFlip(card){
+  if(card.classList.contains('flipped') || card.classList.contains('matched') || memoryFlipped.length === 2) return;
+  
+  card.classList.add('flipped');
+  card.textContent = card.dataset.val;
+  memoryFlipped.push(card);
+
+  if(memoryFlipped.length === 2){
+    const [c1, c2] = memoryFlipped;
+    if(c1.dataset.id === c2.dataset.id){
+      c1.classList.add('matched');
+      c2.classList.add('matched');
+      memoryFlipped = [];
+      score += 15; updateStats();
+      speak(c1.dataset.id);
+    } else {
+      setTimeout(() => {
+        c1.classList.remove('flipped');
+        c2.classList.remove('flipped');
+        c1.textContent = '';
+        c2.textContent = '';
+        memoryFlipped = [];
+      }, 1000);
+    }
+  }
+}
+
+/* 2. WORD CATCHER (CANVAS GAME) */
+let catcherInterval = null;
+function startCatcherGame(){
+  const canvas = document.getElementById('catcher-canvas');
+  const ctx = canvas.getContext('2d');
+  
+  const targetObj = allWords[Math.floor(Math.random()*allWords.length)];
+  document.getElementById('catcher-target').textContent = `${targetObj.en} ${targetObj.emoji}`;
+  speak(targetObj.en);
+
+  let basketX = canvas.width / 2 - 30;
+  let items = [];
+  
+  // Añadir items cayendo
+  for(let i=0; i<4; i++){
+    const isTarget = i === 0;
+    const randomObj = isTarget ? targetObj : allWords[Math.floor(Math.random()*allWords.length)];
+    items.push({
+      x: Math.random() * (canvas.width - 40),
+      y: -Math.random() * 200,
+      emoji: randomObj.emoji,
+      isTarget: randomObj.en === targetObj.en,
+      speed: 1.5 + Math.random() * 1.5
+    });
+  }
+
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    basketX = e.clientX - rect.left - 35;
+  };
+
+  if(catcherInterval) clearInterval(catcherInterval);
+
+  catcherInterval = setInterval(() => {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    
+    // Dibujar canasta
+    ctx.font = "35px Arial";
+    ctx.fillText("🧺", basketX, canvas.height - 10);
+
+    // Mover y dibujar items
+    items.forEach((item, idx) => {
+      item.y += item.speed;
+      ctx.fillText(item.emoji, item.x, item.y);
+
+      // Colisión con la canasta
+      if(item.y >= canvas.height - 40 && item.x >= basketX - 20 && item.x <= basketX + 50){
+        if(item.isTarget){
+          score += 20; updateStats();
+          speak("Great!");
+          clearInterval(catcherInterval);
+          startCatcherGame();
+        } else {
+          item.y = -50; item.x = Math.random() * (canvas.width - 40);
+        }
+      }
+
+      // Reiniciar posición si cae fuera
+      if(item.y > canvas.height){
+        item.y = -20;
+        item.x = Math.random() * (canvas.width - 40);
+      }
+    });
+  }, 1000/60);
+}
+
+/* 3. SPELLING SAFARI GAME */
+let spellingCurrent = null;
+let spellingUser = [];
+
+function initSpellingGame(){
+  spellingCurrent = allWords[Math.floor(Math.random()*allWords.length)];
+  document.getElementById('spelling-emoji').textContent = spellingCurrent.emoji;
+  document.getElementById('spelling-feedback').textContent = '';
+  speak(spellingCurrent.en);
+
+  const word = spellingCurrent.en.toUpperCase();
+  spellingUser = Array(word.length).fill('');
+  
+  const slotsContainer = document.getElementById('spelling-slots');
+  const poolContainer = document.getElementById('spelling-pool');
+  slotsContainer.innerHTML = '';
+  poolContainer.innerHTML = '';
+
+  for(let i=0; i<word.length; i++){
+    const slot = document.createElement('div');
+    slot.className = 'slot-box';
+    slot.dataset.index = i;
+    slotsContainer.appendChild(slot);
+  }
+
+  let letters = word.split('').sort(() => Math.random() - 0.5);
+  letters.forEach((l, idx) => {
+    const box = document.createElement('div');
+    box.className = 'letter-box';
+    box.textContent = l;
+    box.onclick = () => useLetter(box, l);
+    poolContainer.appendChild(box);
+  });
+}
+
+function useLetter(box, letter){
+  if(box.style.visibility === 'hidden') return;
+  
+  const emptyIndex = spellingUser.findIndex(val => val === '');
+  if(emptyIndex !== -1){
+    spellingUser[emptyIndex] = letter;
+    box.style.visibility = 'hidden';
+    const slots = document.getElementById('spelling-slots').children;
+    slots[emptyIndex].textContent = letter;
+    slots[emptyIndex].dataset.origin = box;
+
+    // Verificar solución
+    if(!spellingUser.includes('')){
+      if(spellingUser.join('') === spellingCurrent.en.toUpperCase()){
+        score += 15; updateStats();
+        document.getElementById('spelling-feedback').textContent = '🎉 ¡Excelente! +15 puntos';
+        speak(spellingCurrent.en);
+      } else {
+        document.getElementById('spelling-feedback').textContent = '❌ ¡Inténtalo de nuevo!';
+      }
+    }
+  }
+}
+
+document.getElementById('year').textContent=new Date().getFullYear();
+newQuestion();
+updateStats();
+</script>
+</body>
+</html>
